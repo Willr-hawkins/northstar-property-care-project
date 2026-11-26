@@ -1,0 +1,11 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Dashboard — Northstar Property Care{% endblock %}
+
+{% block content %}
+<section class="container-site py-16">
+  <p class="eyebrow mb-4">Staff dashboard</p>
+  <h1 class="font-serif text-h2 font-light text-forest">Welcome back, {{ user.first_name|default:user.get_username }}.</h1>
+  <p class="mt-4 max-w-115 text-copy">Enquiry metrics and the enquiry list arrive in the next tasks.</p>
+</section>
+{% endblock %}

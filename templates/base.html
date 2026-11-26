@@ -45,8 +45,8 @@
     Skip to content
   </a>
 
-  {% include "includes/header.html" %}
-  {% include "includes/messages.html" %}
+  {% block site_header %}{% include "includes/header.html" %}{% endblock %}
+  {% block site_footer %}{% include "includes/messages.html" %}{% endblock %}
 
   <main id="main" class="flex-1">
     {% block content %}{% endblock %}

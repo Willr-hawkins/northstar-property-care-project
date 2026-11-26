@@ -12,6 +12,7 @@ from core import seed_data
 from enquiries.models import Enquiry, EnquiryNote, EnquiryStatusChange
 from projects.models import Project, ProjectImage
 from services.models import Service
+from dashboard.permissions import ensure_staff_group
 
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 DEMO_EMAIL_SUFFIX = "@example.com"
@@ -115,16 +116,16 @@ class Command(BaseCommand):
     
     def seed_staff(self):
         User = get_user_model()
+        group = ensure_staff_group()
         staff = {}
         for data in seed_data.STAFF:
             data = dict(data)
             username = data.pop("username")
-            user, created = User.objects.update_or_create(
-                username=username, defaults={**data, "is_staff": True}
-            )
+            user, created = User.objects.update_or_create(username=username, defaults=data)
             if created:
                 user.set_unusable_password()
                 user.save()
+            user.groups.add(group)
             staff[username] = user
         return staff
     

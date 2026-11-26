@@ -1,0 +1,23 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{% if form.errors %}Error: {% endif %}Staff sign in — Northstar Property Care{% endblock %}
+
+{% block content %}
+<section class="container-site flex min-h-[70vh] items-center justify-center py-section-sm">
+  <div class="w-full max-w-110">
+    <p class="eyebrow mb-4">Staff dashboard</p>
+    <h1 class="mb-8 font-serif text-[clamp(2.25rem,4vw,3rem)] leading-tight font-light text-forest">Sign in</h1>
+    <form method="post" novalidate class="flex flex-col gap-6 border border-charcoal/12 bg-white p-8">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div role="alert" class="border border-terracotta-deep bg-[#F6EDE7] px-5 py-4 text-[15px] text-charcoal">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      {% include "components/form_field.html" with field=form.username %}
+      {% include "components/form_field.html" with field=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn-primary w-full cursor-pointer border-0">Sign in</button>
+    </form>
+    <p class="mt-6 text-sm text-muted">Staff accounts are created by an administrator. There's no public sign-up.</p>
+  </div>
+</section>
+{% endblock %}

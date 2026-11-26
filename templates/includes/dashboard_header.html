@@ -1,0 +1,24 @@
+{% with url_name=request.resolver_match.url_name %}
+<header class="bg-forest text-offwhite">
+  <div class="container-site flex flex-wrap items-center justify-between gap-5 py-4">
+    <a href="{% url 'dashboard:overview' %}" class="flex items-center gap-3 text-offwhite no-underline">
+      <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1 L15.2 10.8 L25 13 L15.2 15.2 L13 25 L10.8 15.2 L1 13 L10.8 10.8 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.6" fill="var(--color-terracotta-light)"/></svg>
+      <span class="font-serif text-xl">Northstar</span>
+      <span class="pt-0.5 text-[11px] uppercase tracking-[.18em] text-offwhite/70">Staff</span>
+    </a>
+    {% if user.is_authenticated %}
+      <div class="flex flex-wrap items-center gap-6 text-[15px]">
+        <nav aria-label="Dashboard" class="flex gap-6">
+          <a href="{% url 'dashboard:overview' %}" class="text-offwhite no-underline hover:text-offwhite/80 aria-[current=page]:border-b aria-[current=page]:border-terracotta-light" {% if url_name == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+        </nav>
+        <span class="text-offwhite/70">{{ user.get_full_name|default:user.get_username }}</span>
+        <form method="post" action="{% url 'dashboard:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="min-h-10 cursor-pointer rounded-xs border border-offwhite/40 px-4 text-offwhite hover:bg-offwhite/10">Sign out</button>
+        </form>
+        <a href="{% url 'core:home' %}" class="text-offwhite/70 no-underline hover:text-offwhite">View site</a>
+      </div>
+    {% endif %}
+  </div>
+</header>
+{% endwith %}

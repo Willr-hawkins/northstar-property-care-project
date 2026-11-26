@@ -10,10 +10,14 @@ def user(db):
 
 @pytest.fixture
 def staff_user(db):
-    """ A staff user. The Staff group and its permissions are added in Sprint 4. """
-    return get_user_model().objects.create_user(
-        username="staff", email="staff@example.com", password="test-pass-123", is_staff=True
+    """A dashboard staff member: in the Staff group, no Django admin access."""
+    from dashboard.permissions import ensure_staff_group
+
+    user = get_user_model().objects.create_user(
+        username="staff", email="staff@example.com", password="test-pass-123"
     )
+    user.groups.add(ensure_staff_group())
+    return user
 
 @pytest.fixture
 def staff_client(client, staff_user):
