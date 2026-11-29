@@ -1,0 +1,34 @@
+{# Returned on its own for HTMX requests; included in the full page otherwise. #}
+<div id="enquiry-results">
+  <div class="js-loading-dim">
+    {% if enquiries %}
+      {% include "dashboard/partials/enquiry_table.html" %}
+
+      {% if is_paginated %}
+        <nav aria-label="Pagination" class="mt-6 flex flex-wrap items-center justify-between gap-4 text-[15px]" hx-target="#enquiry-results" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#enquiry-results">
+          {% if page_obj.has_previous %}
+            <a href="{% querystring page=page_obj.previous_page_number %}" hx-get="{% querystring page=page_obj.previous_page_number %}" class="link-underline">← Previous</a>
+          {% else %}<span></span>{% endif %}
+          <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="{% querystring page=page_obj.next_page_number %}" hx-get="{% querystring page=page_obj.next_page_number %}" class="link-underline">Next →</a>
+          {% else %}<span></span>{% endif %}
+        </nav>
+      {% endif %}
+
+    {% elif is_filtered %}
+      <div class="border border-charcoal/12 bg-white px-6 py-12 text-center">
+        <p class="mb-2 font-serif text-2xl text-forest">No enquiries match these filters.</p>
+        <p class="mb-6 text-muted">Try a different search, or clear the filters to see everything.</p>
+        <a href="{% url 'dashboard:enquiries' %}" class="link-underline">Clear filters</a>
+      </div>
+    {% else %}
+      <div class="border border-charcoal/12 bg-white px-6 py-12 text-center">
+        <p class="mb-2 font-serif text-2xl text-forest">No enquiries yet.</p>
+        <p class="text-muted">New quote requests from the website will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if is_htmx %}{% include "dashboard/partials/results_summary.html" with oob=True %}{% endif %}

@@ -1,0 +1,25 @@
+{# Enquiry table. Expects `enquiries`. #}
+<div class="overflow-x-auto border border-charcoal/12 bg-white">
+  <table class="w-full min-w-160 text-left text-[15px]">
+    <thead class="border-b border-charcoal/12 bg-offwhite text-[13px] uppercase tracking-[.08em] text-muted">
+      <tr>
+        <th scope="col" class="px-5 py-3 font-semibold">Name</th>
+        <th scope="col" class="px-5 py-3 font-semibold">Service</th>
+        <th scope="col" class="px-5 py-3 font-semibold">Postcode</th>
+        <th scope="col" class="px-5 py-3 font-semibold">Received</th>
+        <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for enquiry in enquiries %}
+        <tr class="border-b border-charcoal/8 last:border-0">
+          <th scope="row" class="px-5 py-4 font-medium text-charcoal">{{ enquiry.name }}<span class="block text-[13px] font-normal text-muted">{{ enquiry.email }}</span></th>
+          <td class="px-5 py-4 text-copy">{{ enquiry.service.title|default:"Not sure yet" }}</td>
+          <td class="px-5 py-4 text-copy">{{ enquiry.postcode }}</td>
+          <td class="px-5 py-4 text-muted"><time datetime="{{ enquiry.created_at|date:'c' }}" title="{{ enquiry.created_at|date:'j F Y, H:i' }}">{{ enquiry.created_at|timesince }} ago</time></td>
+          <td class="px-5 py-4">{% include "components/status_badge.html" with status=enquiry.status label=enquiry.get_status_display %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

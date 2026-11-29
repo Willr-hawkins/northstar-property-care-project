@@ -161,3 +161,8 @@ def test_overview_query_count_does_not_grow_with_enquiries(staff_client, django_
         make_enquiry(name=f"Customer {i}", service=service)
     with django_assert_max_num_queries(8):
         staff_client.get(OVERVIEW)
+
+
+def test_dashboard_pages_have_messages_area(staff_client):
+    # htmx-errors.js and Django messages both need #messages on dashboard pages.
+    assert 'id="messages"' in staff_client.get(OVERVIEW).content.decode()

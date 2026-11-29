@@ -1,5 +1,9 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_head %}
+<meta name="robots" content="noindex, nofollow">
+<script src="{% static 'js/htmx-errors.js' %}" defer></script>
+{% endblock %}
 {% block site_header %}{% include "includes/dashboard_header.html" %}{% endblock %}
 {% block site_footer %}{% endblock %}

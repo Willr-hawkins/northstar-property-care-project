@@ -1,10 +1,12 @@
 from django.contrib.auth.views import LoginView, LogoutView
-from django.views.generic import TemplateView
 from django.db.models import Count, Q
+from django.views.generic import ListView, TemplateView
 
-from .forms import StaffAuthenticationForm
-from .mixins import StaffRequiredMixin
+from core.htmx import is_htmx_partial
 from enquiries.models import Enquiry
+
+from .forms import EnquiryFilterForm, StaffAuthenticationForm
+from .mixins import StaffRequiredMixin
 
 
 class DashboardLoginView(LoginView):
@@ -14,7 +16,7 @@ class DashboardLoginView(LoginView):
 
 
 class DashboardLogoutView(LogoutView):
-    """ POST only (Django 5+), so another site can't sign staff out with a link. """
+    """POST only (Django 5+), so another site can't sign staff out with a link."""
 
 
 class OverviewView(StaffRequiredMixin, TemplateView):
@@ -25,7 +27,7 @@ class OverviewView(StaffRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         Status = Enquiry.Status
 
-        # One query: each Count only counts rows matching its filler.
+        # One query: each Count only counts rows matching its filter.
         counts = Enquiry.objects.aggregate(
             new=Count("pk", filter=Q(status=Status.NEW)),
             contacted=Count("pk", filter=Q(status=Status.CONTACTED)),
@@ -38,12 +40,52 @@ class OverviewView(StaffRequiredMixin, TemplateView):
 
         context.update(
             metrics=[
-                {"label": "New", "value": counts["new"], "hint": "Not yet contacted"},
-                {"label": "Awaiting follow-up", "value": counts["contacted"], "hint": "Contacted, no quote sent yet"},
-                {"label": "Quotes issued", "value": counts["quoted"], "hint": "Waiting on a decision"},
-                {"label": "Won", "value": counts["won"], "hint": "Accepted quotes"},
+                {"label": "New", "value": counts["new"], "hint": "Not yet contacted", "status": Status.NEW},
+                {"label": "Awaiting follow-up", "value": counts["contacted"], "hint": "Contacted, no quote sent yet", "status": Status.CONTACTED},
+                {"label": "Quotes issued", "value": counts["quoted"], "hint": "Waiting on a decision", "status": Status.QUOTED},
+                {"label": "Won", "value": counts["won"], "hint": "Accepted quotes", "status": Status.WON},
             ],
             failed_notifications=counts["failed_notifications"],
             recent_enquiries=Enquiry.objects.select_related("service")[: self.recent_limit],
+        )
+        return context
+
+
+class EnquiryListView(StaffRequiredMixin, ListView):
+    template_name = "dashboard/enquiry_list.html"
+    partial_template_name = "dashboard/partials/enquiry_results.html"
+    context_object_name = "enquiries"
+    paginate_by = 10
+
+    def get_queryset(self):
+        self.filter_form = EnquiryFilterForm(self.request.GET)
+        return self.filter_form.filter(Enquiry.objects.select_related("service"))
+
+    def paginate_queryset(self, queryset, page_size):
+        # get_page() tolerates bad or out-of-range page numbers instead of raising a 404.
+        paginator = self.get_paginator(queryset, page_size)
+        page = paginator.get_page(self.request.GET.get("page"))
+        return paginator, page, page.object_list, page.has_other_pages()
+
+    def get_template_names(self):
+        if is_htmx_partial(self.request):
+            return [self.partial_template_name]
+        return [self.template_name]
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        page = context["page_obj"]
+        total = page.paginator.count
+        if total:
+            noun = "enquiry" if total == 1 else "enquiries"
+            summary = f"Showing {page.start_index()}–{page.end_index()} of {total} {noun}"
+        else:
+            summary = "No enquiries to show"
+
+        context.update(
+            filter_form=self.filter_form,
+            is_filtered=self.filter_form.is_filtered(),
+            results_summary=summary,
+            is_htmx=is_htmx_partial(self.request),
         )
         return context
