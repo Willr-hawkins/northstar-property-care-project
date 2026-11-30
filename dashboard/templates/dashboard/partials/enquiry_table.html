@@ -13,7 +13,7 @@
     <tbody>
       {% for enquiry in enquiries %}
         <tr class="border-b border-charcoal/8 last:border-0">
-          <th scope="row" class="px-5 py-4 font-medium text-charcoal">{{ enquiry.name }}<span class="block text-[13px] font-normal text-muted">{{ enquiry.email }}</span></th>
+          <th scope="row" class="px-5 py-4 font-medium text-charcoal"><a href="{% url 'dashboard:enquiry_detail' enquiry.pk %}" class="text-forest underline decoration-charcoal/25 underline-offset-4 hover:decoration-forest">{{ enquiry.name }}</a><span class="block text-[13px] font-normal text-muted">{{ enquiry.email }}</span></th>
           <td class="px-5 py-4 text-copy">{{ enquiry.service.title|default:"Not sure yet" }}</td>
           <td class="px-5 py-4 text-copy">{{ enquiry.postcode }}</td>
           <td class="px-5 py-4 text-muted"><time datetime="{{ enquiry.created_at|date:'c' }}" title="{{ enquiry.created_at|date:'j F Y, H:i' }}">{{ enquiry.created_at|timesince }} ago</time></td>

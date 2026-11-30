@@ -44,7 +44,7 @@ class QuoteView(CreateView):
         enquiry = form.save()
         self.object = enquiry
         admin_url = self.request.build_absolute_uri(
-            reverse("admin:enquiries_enquiry_change", args=[enquiry.pk])
+            reverse("dashboard:enquiry_detail", args=[enquiry.pk])
         )
         # Only email once the enquiry is safely committed to the database.
         transaction.on_commit(lambda: send_enquiry_notification(enquiry, admin_url))

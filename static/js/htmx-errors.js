@@ -11,11 +11,11 @@
   
     document.addEventListener("htmx:responseError", (event) => {
       const status = event.detail.xhr.status;
-      showError(
-        status === 403
-          ? "You don't have permission to do that."
-          : "Something went wrong on our side. Please try again."
-      );
+      const text =
+        status === 403 ? "You don't have permission to do that." :
+        status === 400 ? "That change wasn't valid. Please refresh the page and try again." :
+        "Something went wrong on our side. Please try again.";
+      showError(text);
     });
   
     document.addEventListener("htmx:sendError", () => {

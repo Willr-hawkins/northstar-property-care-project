@@ -10,7 +10,7 @@
       <div class="flex flex-wrap items-center gap-6 text-[15px]">
         <nav aria-label="Dashboard" class="flex gap-6">
           <a href="{% url 'dashboard:overview' %}" class="text-offwhite no-underline hover:text-offwhite/80 aria-[current=page]:border-b aria-[current=page]:border-terracotta-light" {% if url_name == 'overview' %}aria-current="page"{% endif %}>Overview</a>
-          <a href="{% url 'dashboard:enquiries' %}" class="text-offwhite no-underline hover:text-offwhite/80 aria-[current=page]:border-b aria-[current=page]:border-terracotta-light" {% if url_name == 'enquiries' %}aria-current="page"{% endif %}>Enquiries</a>
+          <a href="{% url 'dashboard:enquiries' %}" class="text-offwhite no-underline hover:text-offwhite/80 aria-[current=page]:border-b aria-[current=page]:border-terracotta-light" {% if url_name == 'enquiries' or url_name == 'enquiry_detail' %}aria-current="page"{% endif %}>Enquiries</a>
         </nav>
         <span class="text-offwhite/70">{{ user.get_full_name|default:user.get_username }}</span>
         <form method="post" action="{% url 'dashboard:logout' %}">

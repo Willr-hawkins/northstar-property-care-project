@@ -97,3 +97,11 @@ class EnquiryFilterForm(forms.Form):
     def is_filtered(self):
         data = getattr(self, "cleaned_data", {})
         return any(data.get(name) for name in ("q", "status", "service"))
+    
+
+class EnquiryStatusForm(forms.Form):
+    status = forms.ChoiceField(label="Change status", choices=Enquiry.Status.choices)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["status"].widget.attrs["class"] = FILTER_INPUT_CLASSES

@@ -1,0 +1,6 @@
+{# Main swap: the refreshed Progress panel. #}
+{% include "dashboard/partials/status_panel.html" %}
+
+{# Out-of-band swaps: the page-header badge and the message area. #}
+<span id="header-status" hx-swap-oob="true">{% include "components/status_badge.html" with status=enquiry.status label=enquiry.get_status_display %}</span>
+{% include "includes/messages.html" with oob=True %}

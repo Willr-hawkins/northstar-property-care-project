@@ -92,11 +92,11 @@ def test_submission_sends_one_notification(client, django_capture_on_commit_call
     assert Enquiry.objects.get().notification_status == Enquiry.NotificationStatus.SENT
 
 
-def test_email_includes_link_to_enquiry_in_admin(client, django_capture_on_commit_callbacks):
+def test_email_links_to_enquiry_in_dashboard(client, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         client.post(QUOTE_URL, valid_post())
     enquiry = Enquiry.objects.get()
-    assert reverse("admin:enquiries_enquiry_change", args=[enquiry.pk]) in mail.outbox[0].body
+    assert reverse("dashboard:enquiry_detail", args=[enquiry.pk]) in mail.outbox[0].body
 
 
 def test_mail_failure_still_saves_enquiry_and_shows_thanks(client, broken_mail, django_capture_on_commit_callbacks):

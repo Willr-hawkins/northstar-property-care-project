@@ -1,0 +1,32 @@
+{# Progress panel: current status, status form and activity timeline. Swapped whole after an HTMX update. #}
+<section id="status-panel" aria-labelledby="status-heading" class="border border-charcoal/12 bg-white p-6">
+  <h2 id="status-heading" class="mb-4 text-eyebrow font-semibold uppercase text-muted">Progress</h2>
+
+  <form method="post" action="{% url 'dashboard:enquiry_status' enquiry.pk %}" hx-post="{% url 'dashboard:enquiry_status' enquiry.pk %}" hx-target="#status-panel" hx-swap="outerHTML" hx-disabled-elt="find button" class="flex flex-wrap items-end gap-3">
+    {% csrf_token %}
+    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+      <label for="{{ status_form.status.id_for_label }}" class="text-[13px] font-semibold uppercase tracking-[.08em] text-muted">{{ status_form.status.label }}</label>
+      {{ status_form.status }}
+    </div>
+    <button id="status-submit" type="submit" class="btn-primary min-h-11 cursor-pointer border-0 px-5 py-0 disabled:cursor-wait disabled:opacity-60">Update</button>
+  </form>
+
+  <h3 class="mt-8 mb-4 text-eyebrow font-semibold uppercase text-muted">Activity</h3>
+  <ol class="relative border-l border-charcoal/18 pl-5 text-[15px]">
+    <li class="mb-5">
+      <span aria-hidden="true" class="absolute -left-1.25 mt-1.5 size-2.5 rounded-full bg-charcoal/40"></span>
+      <p class="text-charcoal">Enquiry received</p>
+      <p class="text-[13px] text-muted"><time datetime="{{ enquiry.created_at|date:'c' }}">{{ enquiry.created_at|date:"j M Y, H:i" }}</time></p>
+    </li>
+    {% for change in timeline %}
+      <li class="mb-5 last:mb-0">
+        <span aria-hidden="true" class="absolute -left-1.25 mt-1.5 size-2.5 rounded-full bg-forest"></span>
+        <p class="text-charcoal">{{ change.get_from_status_display }} → <strong class="font-semibold">{{ change.get_to_status_display }}</strong></p>
+        <p class="text-[13px] text-muted">
+          <span class="{% if change.changed_by_is_former_staff %}italic{% endif %}">{{ change.changed_by_display_name }}</span>
+          · <time datetime="{{ change.created_at|date:'c' }}">{{ change.created_at|date:"j M Y, H:i" }}</time>
+        </p>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

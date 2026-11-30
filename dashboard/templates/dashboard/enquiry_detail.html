@@ -1,0 +1,52 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{{ enquiry.name }} — Enquiries — Northstar staff{% endblock %}
+
+{% block content %}
+<div class="container-site py-10">
+  <a href="{% url 'dashboard:enquiries' %}" class="mb-8 inline-block text-[15px] text-muted no-underline hover:text-terracotta-deep">← All enquiries</a>
+
+  <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow mb-3">{{ enquiry.service.title|default:"Not sure yet" }}</p>
+      <h1 class="font-serif text-[clamp(2rem,3.4vw,2.75rem)] leading-tight font-light text-forest">{{ enquiry.name }}</h1>
+      <p class="mt-2 text-[15px] text-muted">Received <time datetime="{{ enquiry.created_at|date:'c' }}">{{ enquiry.created_at|date:"j F Y, H:i" }}</time> ({{ enquiry.created_at|timesince }} ago)</p>
+    </div>
+    <span id="header-status">{% include "components/status_badge.html" with status=enquiry.status label=enquiry.get_status_display %}</span>
+  </div>
+
+  {% if enquiry.notification_status == "failed" %}
+    <div role="status" class="mb-8 border border-terracotta-deep bg-[#F6EDE7] px-5 py-4 text-[15px] text-charcoal">
+      <strong class="font-semibold">The notification email for this enquiry failed.</strong> The team may not have been told about it.
+      {% if enquiry.notification_error %}<span class="mt-1 block text-[13px] text-muted">{{ enquiry.notification_error }}</span>{% endif %}
+    </div>
+  {% endif %}
+
+  <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="flex min-w-0 flex-col gap-8">
+
+      <section aria-labelledby="customer-heading" class="border border-charcoal/12 bg-white p-6">
+        <h2 id="customer-heading" class="mb-5 text-eyebrow font-semibold uppercase text-muted">Customer</h2>
+        <dl class="grid gap-x-8 gap-y-5 text-[15px] sm:grid-cols-2">
+          <div><dt class="text-[13px] text-muted">Email</dt><dd class="mt-1 break-all"><a href="mailto:{{ enquiry.email }}" class="text-terracotta-deep underline">{{ enquiry.email }}</a></dd></div>
+          <div><dt class="text-[13px] text-muted">Phone</dt><dd class="mt-1">{% if enquiry.phone %}<a href="tel:{{ enquiry.phone|cut:' ' }}" class="text-terracotta-deep underline">{{ enquiry.phone }}</a>{% else %}Not given{% endif %}</dd></div>
+          <div><dt class="text-[13px] text-muted">Prefers contact by</dt><dd class="mt-1">{{ enquiry.get_preferred_contact_method_display|default:"No preference" }}</dd></div>
+          <div><dt class="text-[13px] text-muted">Postcode</dt><dd class="mt-1">{{ enquiry.postcode }}</dd></div>
+        </dl>
+        <div class="mt-6 flex flex-wrap gap-3 border-t border-charcoal/12 pt-6">
+          <a href="mailto:{{ enquiry.email }}?subject=Your%20Northstar%20enquiry" class="btn-primary min-h-11 px-5 py-0">Reply by email</a>
+          {% if enquiry.phone %}<a href="tel:{{ enquiry.phone|cut:' ' }}" class="inline-flex min-h-11 items-center rounded-xs border border-forest px-5 text-forest no-underline hover:bg-forest/5">Call {{ enquiry.phone }}</a>{% endif %}
+        </div>
+      </section>
+
+      <section aria-labelledby="project-heading" class="border border-charcoal/12 bg-white p-6">
+        <h2 id="project-heading" class="mb-4 text-eyebrow font-semibold uppercase text-muted">About the project</h2>
+        <div class="text-copy [&>p]:mb-4">{{ enquiry.project_description|linebreaks }}</div>
+      </section>
+
+    </div>
+
+    {% include "dashboard/partials/status_panel.html" %}
+  </div>
+</div>
+{% endblock %}
