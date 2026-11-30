@@ -1,0 +1,33 @@
+{# Internal notes: add form + list (newest first). Swapped whole after an HTMX add. #}
+<section id="notes-panel" aria-labelledby="notes-heading" class="border border-charcoal/12 bg-white p-6">
+  <h2 id="notes-heading" class="mb-5 text-eyebrow font-semibold uppercase text-muted">Internal notes{% if notes %} ({{ notes|length }}){% endif %}</h2>
+
+  <form method="post" action="{% url 'dashboard:enquiry_note_add' enquiry.pk %}" hx-post="{% url 'dashboard:enquiry_note_add' enquiry.pk %}" hx-target="#notes-panel" hx-swap="outerHTML" hx-disabled-elt="find button" novalidate class="mb-8 flex flex-col gap-3">
+    {% csrf_token %}
+    {% include "components/form_field.html" with field=note_form.body %}
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="text-[13px] text-muted">Only staff can see notes.</p>
+      <button id="note-submit" type="submit" class="btn-primary min-h-11 cursor-pointer border-0 px-5 py-0 disabled:cursor-wait disabled:opacity-60">Add note</button>
+    </div>
+  </form>
+
+  {% if notes %}
+    <ol class="flex flex-col gap-5">
+      {% for note in notes %}
+        <li class="border-t border-charcoal/12 pt-5">
+          <p class="mb-2 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+            {% if note.author_is_former_staff %}
+              <span class="rounded-xs border border-charcoal/25 px-2 py-0.5 italic text-muted">{{ note.author_display_name }}</span>
+            {% else %}
+              <span class="rounded-xs bg-forest px-2 py-0.5 font-medium text-offwhite">{{ note.author_display_name }}</span>
+            {% endif %}
+            <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"j M Y, H:i" }}</time>
+          </p>
+          <div class="text-[15px] text-charcoal [&>p]:mb-2">{{ note.body|linebreaks }}</div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="text-[15px] text-muted">No notes yet.</p>
+  {% endif %}
+</section>

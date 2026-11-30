@@ -1,3 +1,5 @@
+from django.urls import reverse
+from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db.models import Count, Q
@@ -9,7 +11,7 @@ from django.views.generic import DetailView, ListView, TemplateView
 from core.htmx import is_htmx_partial
 from enquiries.models import Enquiry
 
-from .forms import EnquiryFilterForm, EnquiryStatusForm, StaffAuthenticationForm
+from .forms import EnquiryFilterForm, EnquiryNoteForm, EnquiryStatusForm, StaffAuthenticationForm
 from .mixins import StaffRequiredMixin
 
 
@@ -104,6 +106,15 @@ def status_panel_context(enquiry):
     }
 
 
+def notes_panel_context(enquiry, form=None):
+    """Everything the notes panel needs: shared by the detail page and the HTMX responses."""
+    return {
+        "enquiry": enquiry,
+        "note_form": form or EnquiryNoteForm(),
+        "notes": enquiry.notes.select_related("author"),
+    }
+
+
 class EnquiryDetailView(StaffRequiredMixin, DetailView):
     template_name = "dashboard/enquiry_detail.html"
     context_object_name = "enquiry"
@@ -114,6 +125,7 @@ class EnquiryDetailView(StaffRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(status_panel_context(self.object))
+        context.update(notes_panel_context(self.object))
         return context
     
 
@@ -136,3 +148,31 @@ class EnquiryStatusUpdateView(StaffRequiredMixin, View):
         if is_htmx_partial(request):
             return render(request, "dashboard/partials/status_update_response.html", status_panel_context(enquiry))
         return redirect("dashboard:enquiry_detail", pk=enquiry.pk)
+    
+
+class EnquiryNoteCreateView(StaffRequiredMixin, View):
+    permission_required = ("enquiries.view_enquiry", "enquiries.add_enquirynote")
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        enquiry = get_object_or_404(Enquiry.objects.select_related("service"), pk=pk)
+        form = EnquiryNoteForm(request.POST)
+
+        if form.is_valid():
+            note = form.save(commit=False)
+            note.enquiry = enquiry
+            note.author = request.user  # always the signed-in user, never from the request
+            note.save()
+            # A new note counts as activity for the "Recently updated" sort.
+            Enquiry.objects.filter(pk=enquiry.pk).update(updated_at=timezone.now())
+            messages.success(request, "Note added.")
+
+            if is_htmx_partial(request):
+                return render(request, "dashboard/partials/note_added_response.html", notes_panel_context(enquiry))
+            return redirect(f"{reverse('dashboard:enquiry_detail', args=[enquiry.pk])}#notes-panel")
+
+        # Invalid: 422 tells HTMX (and anyone else) the data was understood but not accepted.
+        if is_htmx_partial(request):
+            return render(request, "dashboard/partials/notes_panel.html", notes_panel_context(enquiry, form), status=422)
+        context = {**status_panel_context(enquiry), **notes_panel_context(enquiry, form)}
+        return render(request, "dashboard/enquiry_detail.html", context, status=422)

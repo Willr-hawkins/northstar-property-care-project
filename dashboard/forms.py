@@ -5,8 +5,10 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 
 from .permissions import can_use_dashboard
-from enquiries.models import Enquiry
+from enquiries.models import Enquiry, EnquiryNote
 from services.models import Service
+from core.forms import AccessibleErrorsMixin
+
 
 
 INPUT_CLASSES = (
@@ -105,3 +107,30 @@ class EnquiryStatusForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["status"].widget.attrs["class"] = FILTER_INPUT_CLASSES
+
+
+NOTE_MAX_LENGTH = 2000
+
+
+class EnquiryNoteForm(AccessibleErrorsMixin, forms.ModelForm):
+    class Meta:
+        model = EnquiryNote
+        fields = ["body"]  # author and enquiry are set by the view, never by the form
+        labels = {"body": "Add a note"}
+        widgets = {"body": forms.Textarea(attrs={"rows": 3})}
+        error_messages = {"body": {"required": "Write a note before saving it."}}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["body"].widget.attrs.update({
+            "class": "w-full rounded-xs border border-charcoal/35 bg-offwhite px-3.5 py-3 text-[15px] leading-relaxed text-charcoal aria-invalid:border-2 aria-invalid:border-terracotta-deep",
+            "placeholder": "e.g. Called back — site visit booked for Thursday morning.",
+        })
+
+    def clean_body(self):
+        body = self.cleaned_data["body"].strip()
+        if not body:
+            raise forms.ValidationError("Write a note before saving it.")
+        if len(body) > NOTE_MAX_LENGTH:
+            raise forms.ValidationError(f"Keep notes under {NOTE_MAX_LENGTH} characters.")
+        return body
