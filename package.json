@@ -5,6 +5,7 @@
   "scripts": {
     "build:css": "npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css --minify",
     "watch:css": "npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css --watch",
+    "a11y": "pa11y-ci --config .pa11yci.js",
     "copy:htmx": "mkdir -p static/js && cp node_modules/htmx.org/dist/htmx.min.js static/js/htmx.min.js"
   },
   "keywords": [],
@@ -15,5 +16,8 @@
     "@tailwindcss/cli": "^4.3.3",
     "htmx.org": "^2.0.11",
     "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "pa11y-ci": "^4.1.1"
   }
 }

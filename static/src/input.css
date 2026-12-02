@@ -59,8 +59,12 @@
     @apply bg-offwhite text-charcoal font-sans text-body antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-terracotta);
+    outline: 2px solid var(--color-terracotta-deep);
     outline-offset: 3px;
+  }
+  /* On dark forest sections the deep terracotta disappears, so switch to the light terracotta tone. */
+  .bg-forest :focus-visible {
+    outline-color: var(--color-terracotta-light);
   }
 }
 
@@ -128,8 +132,11 @@
     cursor: ew-resize;
   }
   .before-after:focus-within .before-after__handle {
-    outline: 2px solid var(--color-terracotta);
+    /* The handle sits over a photo, which could be any colour, so use a two-tone ring:
+       an off-white band edged in forest stays visible on light and dark images alike. */
+    outline: 2px solid var(--color-offwhite);
     outline-offset: 3px;
+    box-shadow: 0 0 0 7px var(--color-forest);
   }
 }
 
