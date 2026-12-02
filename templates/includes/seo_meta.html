@@ -1,0 +1,13 @@
+{% load seo %}
+{# Search and social metadata. page_title, page_description, og_image and og_image_alt are captured in base.html from each page's blocks. #}
+<meta name="description" content="{{ page_description }}">
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:site_name" content="Northstar Property Care">
+<meta property="og:locale" content="en_GB">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ page_description }}">
+<meta property="og:image" content="{{ og_image|default:default_og_image|absolute_url }}">
+<meta property="og:image:alt" content="{{ og_image_alt|default:'Northstar Property Care — Homes, carefully made better.' }}">
+<meta name="twitter:card" content="summary_large_image">

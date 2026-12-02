@@ -31,6 +31,7 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
 ]
 
 THIRD_PARTY_APPS = []
@@ -84,6 +85,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.seo",
             ],
         },
     },
@@ -141,6 +143,9 @@ DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@northstar.loc
 ENQUIRY_NOTIFICATION_EMAIL = config(
     "ENQUIRY_NOTIFICATION_EMAIL", default="enquiries@northstar.local"
 )
+
+# Public address of the site: used for canonical URLs, the sitemap, robots.txt and share images.
+SITE_URL = config("SITE_URL", default="http://127.0.0.1:8000").rstrip("/")
 
 
 # --------------------------------------------------------------------------

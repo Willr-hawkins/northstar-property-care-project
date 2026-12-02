@@ -2,6 +2,8 @@
 
 {% block title %}{{ service.title }} — Northstar Property Care{% endblock %}
 {% block meta_description %}{{ service.short_description }}{% endblock %}
+{% block og_image %}{% if service.image %}{{ service.image.url }}{% endif %}{% endblock %}
+{% block og_image_alt %}{% if service.image %}{{ service.image_alt }}{% endif %}{% endblock %}
 
 {% block content %}
 

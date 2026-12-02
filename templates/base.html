@@ -1,26 +1,21 @@
-{% load static %}
+{% load static seo %}
 <!doctype html>
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% capture page_title %}{% block title %}Northstar Property Care — Renovation and property care in Bristol and Bath{% endblock %}{% endcapture %}
+  {% capture page_description %}{% block meta_description %}Considered renovations, extensions, kitchens and property maintenance across Bristol and Bath. Northstar Property Care is a fictional company created as a portfolio demo.{% endblock %}{% endcapture %}
+  {% capture og_image %}{% block og_image %}{% endblock %}{% endcapture %}
+  {% capture og_image_alt %}{% block og_image_alt %}{% endblock %}{% endcapture %}
+  <title>{{ page_title }}</title>
+  {% include "includes/seo_meta.html" %}
   <script>
     document.documentElement.classList.add("js");
     setTimeout(function () {
       if (!window.northstarReveal) document.documentElement.classList.add("reveal-fallback");
     }, 2500);
   </script>
-
-  <title>{% block title %}Northstar Property Care — Renovation &amp; Property Care{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Considered renovations, extensions, kitchens and property maintenance. Northstar Property Care is a fictional company created as a portfolio demo.{% endblock %}">
-  <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
-
-  {# Social sharing — og:image added in Sprint 5 #}
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Northstar Property Care">
-  <meta property="og:title" content="{% block og_title %}{{ self.title|striptags }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ self.meta_description|striptags }}{% endblock %}">
-  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

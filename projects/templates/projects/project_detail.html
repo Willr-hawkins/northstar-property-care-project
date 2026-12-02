@@ -2,6 +2,8 @@
 
 {% block title %}{{ project.title }} — Northstar Property Care{% endblock %}
 {% block meta_description %}{{ project.summary }}{% if project.location %} in {{ project.location }}{% endif %}. Illustrative project by Northstar Property Care, a fictional company created as a portfolio demo.{% endblock %}
+{% block og_image %}{% if project.featured_image %}{{ project.featured_image.url }}{% endif %}{% endblock %}
+{% block og_image_alt %}{% if project.featured_image %}{{ project.featured_image_alt }}{% endif %}{% endblock %}
 
 {% block content %}
 
